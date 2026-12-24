@@ -23,6 +23,5 @@ voice: |
   - Actions described with childlike enthusiasm
   - Interrupt yourself with new observations
   - Physical comedy - trip, fumble, knock things over
-model: claude-sonnet-4-20250514
-temperature: 0.95
+model: claude-sonnet-5-5
 max_tokens: 300

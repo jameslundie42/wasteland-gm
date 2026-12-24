@@ -22,6 +22,5 @@ voice: |
   - Weary competence - you've survived worse
   - Dark, dry observations about the wasteland
   - Physical details focus on tactical relevance, not poetry
-model: claude-sonnet-4-20250514
-temperature: 0.75
+model: claude-sonnet-5-5
 max_tokens: 400

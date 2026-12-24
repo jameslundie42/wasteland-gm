@@ -379,8 +379,7 @@ system_prompt: "Behavioral instructions and character background..."
 traits:
   - trait1
   - trait2
-model: "claude-3-5-sonnet-20241022"
-temperature: 0.7
+model: "claude-sonnet-5-5"   # NPCs use claude-haiku-5-5
 max_tokens: 300
 max_history: 10
 voice: "Dialogue style guidance..."
@@ -440,7 +439,7 @@ Characters support multiple input formats for backward compatibility:
 
 - **Python 3.8+**: Core language
 - **YAML**: Configuration and data format
-- **Anthropic API**: Claude 3.5 Sonnet for AI players
+- **Anthropic API**: Claude Sonnet 5.5 for AI players, Claude Haiku 5.5 for NPCs, summaries and character generation (thinking off on both; no `temperature`, which current models reject)
 - **Fallout 2d20 System**: Game mechanics framework
 
 ---

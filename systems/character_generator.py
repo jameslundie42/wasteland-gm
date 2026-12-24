@@ -13,6 +13,8 @@ import yaml
 import anthropic
 from pathlib import Path
 
+from agent import NPC_MODEL, response_text, thinking_kwargs
+
 
 # Available skills from skills.yaml
 AVAILABLE_SKILLS = [
@@ -117,15 +119,15 @@ SPECIAL stats should be 1-10 each, total ~28 points.
 IMPORTANT: Return ONLY the JSON object, no other text."""
 
         response = self.client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=NPC_MODEL,
             max_tokens=600,
-            temperature=0.7,
+            **thinking_kwargs(NPC_MODEL),
             messages=[{"role": "user", "content": prompt}]
         )
 
         try:
             # Parse JSON response
-            json_text = response.content[0].text.strip()
+            json_text = response_text(response)
 
             # Handle potential markdown code blocks
             if "```" in json_text:

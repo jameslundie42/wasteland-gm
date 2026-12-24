@@ -3,6 +3,43 @@ import anthropic
 from pathlib import Path
 
 
+PLAYER_MODEL = "claude-sonnet-5-5"
+NPC_MODEL = "claude-haiku-5-5"
+
+# Saved agent files may still name models that have been retired
+# (claude-sonnet-4-20250514 returns 404 since June 2026) or replaced.
+_MODEL_REPLACEMENTS = {
+    "claude-sonnet-4-20250514": PLAYER_MODEL,
+    "claude-haiku-4-5-20251001": NPC_MODEL,
+    "claude-haiku-4-5": NPC_MODEL,
+}
+
+# Replies are a few sentences in character, so extended thinking stays off.
+# Each model spells "off" differently; models not listed here get the API
+# default (adaptive thinking), and then need a larger max_tokens.
+_THINKING_OFF = {
+    "claude-sonnet-5-5": {"type": "between_tools"},
+    "claude-haiku-5-5": {"type": "disabled"},
+}
+
+
+def current_model(model):
+    """Swap a retired or replaced model ID for its current one."""
+    return _MODEL_REPLACEMENTS.get(model, model)
+
+
+def thinking_kwargs(model):
+    """Request kwargs that turn thinking off for this model, if it can."""
+    thinking = _THINKING_OFF.get(model)
+    return {"thinking": thinking} if thinking else {}
+
+
+def response_text(response):
+    """Join a response's text blocks. Thinking or other blocks can come
+    first, so never read content[0]."""
+    return "".join(b.text for b in response.content if b.type == "text").strip()
+
+
 # Cache loaded game data at module level
 _skills_data = None
 _perks_data = None
@@ -122,8 +159,7 @@ class Agent:
         name: Agent name
         system_prompt: Instructions for how this agent plays
         traits: Behavioral traits list
-        model: Claude model (default "claude-sonnet-4-20250514")
-        temperature: 0.0-1.0 (default 0.7)
+        model: Claude model (default PLAYER_MODEL)
         max_tokens: Response length limit (default 300)
         max_history: Max exchanges to keep (default 10)
         history: Rolling conversation history
@@ -133,7 +169,7 @@ class Agent:
     debug_cache = False  # Toggle cache usage logging
 
     def __init__(self, name, system_prompt, traits=None, format_rules=None,
-                 model="claude-sonnet-4-20250514", temperature=0.7, max_tokens=300,
+                 model=PLAYER_MODEL, temperature=None, max_tokens=300,
                  requires_roll=False, roll_prompt="d20", price_modifiers=None,
                  max_history=10, is_npc=False, voice=None):
         self.name = name
@@ -141,8 +177,9 @@ class Agent:
         self.traits = traits or []
         self.format_rules = format_rules or []
         self.voice = voice  # Dialogue style guidance for unique character voice
-        self.model = model
-        self.temperature = temperature
+        # temperature is accepted so older saved agent files still load,
+        # but it is no longer sent: current models reject it.
+        self.model = current_model(model)
         self.max_tokens = max_tokens
         self.requires_roll = requires_roll
         self.roll_prompt = roll_prompt
@@ -248,12 +285,12 @@ class Agent:
             prompt = f"Previous context: {existing_summary}\n\n{prompt}"
 
         response = self.client.messages.create(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=100,
-            temperature=0,
+            model=NPC_MODEL,
+            max_tokens=200,
+            **thinking_kwargs(NPC_MODEL),
             messages=[{"role": "user", "content": f"{prompt}\n\n{conversation}"}]
         )
-        return response.content[0].text
+        return response_text(response) or existing_summary
 
     def _trim_history(self):
         """Trim history, summarizing old messages before discarding."""
@@ -333,7 +370,7 @@ class Agent:
         response = self.client.messages.create(
             model=self.model,
             max_tokens=self.max_tokens,
-            temperature=self.temperature,
+            **thinking_kwargs(self.model),
             system=system,
             messages=messages
         )
@@ -345,7 +382,13 @@ class Agent:
             cache_read = getattr(usage, 'cache_read_input_tokens', 0)
             print(f"  [Cache: created={cache_created}, read={cache_read}, input={usage.input_tokens}]")
 
-        assistant_text = response.content[0].text
+        assistant_text = response_text(response)
+        if not assistant_text:
+            # A safety decline (stop_reason "refusal") or an empty reply.
+            # Keep a placeholder so history never holds an empty turn,
+            # which the API rejects on the next call.
+            print(f"  [{self.name}: no reply, stop_reason={response.stop_reason}]")
+            assistant_text = "*says nothing*"
 
         # Append to history and trim (with summarization) if needed
         self.history.append({"role": "user", "content": narration})
@@ -372,7 +415,6 @@ class Agent:
             "traits": self.traits,
             "format_rules": self.format_rules,
             "model": self.model,
-            "temperature": self.temperature,
             "max_tokens": self.max_tokens
         }
         if self.voice:

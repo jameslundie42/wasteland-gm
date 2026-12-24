@@ -1,4 +1,4 @@
-anthropic
+anthropic>=2.25,<3
 python-dotenv
 pyyaml
 requests

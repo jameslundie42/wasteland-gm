@@ -23,6 +23,5 @@ voice: |
   - Frame everything as problem-solving
   - Minimal emotion - efficiency is the aesthetic
   - Actions described like a field report
-model: claude-sonnet-4-20250514
-temperature: 0.4
+model: claude-sonnet-5-5
 max_tokens: 300

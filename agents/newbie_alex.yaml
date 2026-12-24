@@ -23,6 +23,5 @@ voice: |
   - Fumbling with equipment, unsure what things are called
   - Genuine wonder or fear at wasteland horrors
   - Actions described with awkward earnestness
-model: claude-sonnet-4-20250514
-temperature: 0.5
+model: claude-sonnet-5-5
 max_tokens: 200
