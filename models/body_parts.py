@@ -3,6 +3,7 @@ Body parts system for tracking limb damage and conditions.
 """
 import yaml
 from pathlib import Path
+import app_paths
 
 
 class BodyPartTemplates:
@@ -24,7 +25,7 @@ class BodyPartTemplates:
 
     def _load_templates(self):
         """Load templates from YAML file."""
-        template_path = Path(__file__).parent.parent / "data" / "body_part_templates.yaml"
+        template_path = app_paths.get_data_path() / "body_part_templates.yaml"
         if template_path.exists():
             with open(template_path, 'r') as f:
                 data = yaml.safe_load(f)

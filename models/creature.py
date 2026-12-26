@@ -11,6 +11,7 @@ import random
 from pathlib import Path
 from typing import Optional
 from dataclasses import dataclass, field
+import app_paths
 
 from models.body_parts import BodyParts
 
@@ -215,7 +216,7 @@ class CreatureInstance:
             return "GM"
 
         from agent import Agent
-        agents_dir = Path(__file__).parent.parent / "agents"
+        agents_dir = app_paths.get_agents_path()
 
         # Try with and without .yaml extension
         agent_file = agents_dir / f"{agent_name}.yaml"
@@ -426,7 +427,7 @@ class CreatureRegistry:
 
     def _load_templates(self):
         """Load creature templates from YAML."""
-        data_dir = Path(__file__).parent.parent / "data"
+        data_dir = app_paths.get_data_path()
         creatures_file = data_dir / "creatures.yaml"
 
         if not creatures_file.exists():

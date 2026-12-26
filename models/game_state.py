@@ -10,6 +10,7 @@ from enum import Enum
 from dataclasses import dataclass, field
 from typing import Optional
 from datetime import datetime
+import app_paths
 
 
 class CharacterPresence(Enum):
@@ -480,7 +481,7 @@ class Campaign:
         """Save campaign to YAML."""
         if not path:
             safe_name = self.name.lower().replace(" ", "_")
-            path = Path(__file__).parent.parent / "campaigns" / f"{safe_name}.yaml"
+            path = app_paths.get_campaigns_path() / f"{safe_name}.yaml"
 
         path = Path(path)
         path.parent.mkdir(exist_ok=True)

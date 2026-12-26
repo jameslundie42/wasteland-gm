@@ -2,3 +2,6 @@ anthropic
 python-dotenv
 pyyaml
 requests
+
+# Build tools (optional - for creating executable)
+pyinstaller
