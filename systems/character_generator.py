@@ -12,6 +12,7 @@ import json
 import yaml
 import anthropic
 from pathlib import Path
+import app_paths
 
 from agent import NPC_MODEL, response_text, thinking_kwargs
 
@@ -406,7 +407,7 @@ IMPORTANT: Return ONLY the JSON object, no other text."""
             safe_name = "".join(c for c in safe_name if c.isalnum() or c == "_")
             filename = f"{safe_name}.yaml"
 
-        chars_dir = Path(__file__).parent.parent / "characters"
+        chars_dir = app_paths.get_characters_path()
         chars_dir.mkdir(exist_ok=True)
         filepath = chars_dir / filename
 

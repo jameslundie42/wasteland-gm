@@ -7,6 +7,7 @@ import yaml
 from enum import Enum
 from pathlib import Path
 from typing import Optional
+import app_paths
 
 
 class FactionRelation(Enum):
@@ -57,7 +58,7 @@ class FactionRelations:
 
     def load_default(self):
         """Load default relations from the data file."""
-        default_path = Path(__file__).parent.parent / "data" / "faction_relations.yaml"
+        default_path = app_paths.get_data_path() / "faction_relations.yaml"
         if default_path.exists():
             self.load(default_path)
 

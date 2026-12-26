@@ -1,6 +1,7 @@
 import yaml
 import anthropic
 from pathlib import Path
+import app_paths
 
 
 PLAYER_MODEL = "claude-sonnet-5-5"
@@ -49,7 +50,7 @@ def _load_skills_data():
     """Load skills data from YAML (cached)."""
     global _skills_data
     if _skills_data is None:
-        data_dir = Path(__file__).parent / "data"
+        data_dir = app_paths.get_data_path()
         with open(data_dir / "skills.yaml", "r") as f:
             _skills_data = yaml.safe_load(f).get("skills", {})
     return _skills_data
@@ -59,7 +60,7 @@ def _load_perks_data():
     """Load perks data from YAML (cached)."""
     global _perks_data
     if _perks_data is None:
-        data_dir = Path(__file__).parent / "data"
+        data_dir = app_paths.get_data_path()
         with open(data_dir / "perks.yaml", "r") as f:
             _perks_data = yaml.safe_load(f).get("perks", {})
     return _perks_data

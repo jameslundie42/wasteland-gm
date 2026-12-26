@@ -1,6 +1,7 @@
 import re
 import os
 from pathlib import Path
+import app_paths
 from commands.inventory_commands import InventoryCommands
 from agent import Agent
 from character import Character
@@ -128,7 +129,7 @@ class Session:
         agent_name = parts[1] if len(parts) > 1 else None
 
         # Find the file
-        chars_dir = Path(__file__).parent / "characters"
+        chars_dir = app_paths.get_characters_path()
 
         # Try exact match first, then with .yaml extension
         if not filename.endswith(".yaml"):
@@ -147,7 +148,7 @@ class Session:
 
         # Assign agent if specified
         if agent_name:
-            agents_dir = Path(__file__).parent / "agents"
+            agents_dir = app_paths.get_agents_path()
             agent_file = agents_dir / f"{agent_name}.yaml"
             if not agent_file.exists():
                 # Try exact filename
@@ -1177,7 +1178,7 @@ class Session:
         print("Type 'done' when finished, or Enter to skip.\n")
 
         # List available character files
-        chars_dir = Path(__file__).parent / "characters"
+        chars_dir = app_paths.get_characters_path()
         available_chars = [f.stem for f in chars_dir.glob("*.yaml")] if chars_dir.exists() else []
         if available_chars:
             print(f"Available character files: {', '.join(available_chars[:10])}")
@@ -1392,7 +1393,7 @@ class Session:
 
     def _load_campaign(self, filename):
         """Load campaign from file."""
-        campaigns_dir = Path(__file__).parent / "campaigns"
+        campaigns_dir = app_paths.get_campaigns_path()
         if not filename.endswith(".yaml"):
             filename = f"{filename}.yaml"
         filepath = campaigns_dir / filename
@@ -1404,7 +1405,7 @@ class Session:
 
         # Reload active characters
         session = self.campaign.current_session
-        agents_dir = Path(__file__).parent / "agents"
+        agents_dir = app_paths.get_agents_path()
         if session:
             for name in session.active_characters:
                 ref = self.campaign.characters.get(name)
@@ -1459,7 +1460,7 @@ class Session:
             # Check if already registered
             if name not in self.campaign.characters:
                 # Determine file path if saved
-                chars_dir = Path(__file__).parent / "characters"
+                chars_dir = app_paths.get_characters_path()
                 safe_name = name.lower().replace(" ", "_")
                 filepath = chars_dir / f"{safe_name}.yaml"
                 file_path = str(filepath) if filepath.exists() else None
@@ -2085,7 +2086,7 @@ class Session:
         self.add_character(character)
 
         # Save character to file
-        chars_dir = Path(__file__).parent / "characters"
+        chars_dir = app_paths.get_characters_path()
         chars_dir.mkdir(exist_ok=True)
         safe_name = character.name.lower().replace(" ", "_")
         filepath = chars_dir / f"{safe_name}.yaml"
@@ -2163,7 +2164,7 @@ class Session:
 
     def _list_agents(self):
         """List available NPC agents."""
-        agents_dir = Path(__file__).parent / "agents"
+        agents_dir = app_paths.get_agents_path()
         if not agents_dir.exists():
             return "No agents directory found."
 
@@ -2207,7 +2208,7 @@ class Session:
             return f"Character/creature '{target_name}' not found."
 
         # Validate agent exists
-        agents_dir = Path(__file__).parent / "agents"
+        agents_dir = app_paths.get_agents_path()
         agent_file = agents_dir / f"{agent_name}.yaml"
         if not agent_file.exists():
             available = [f.stem for f in agents_dir.glob("npc_*.yaml")]

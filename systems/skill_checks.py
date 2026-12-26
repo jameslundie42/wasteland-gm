@@ -13,6 +13,7 @@ Core Mechanics:
 
 import yaml
 from pathlib import Path
+import app_paths
 from systems.dice_roller import get_dice_roller
 
 
@@ -22,7 +23,7 @@ class SkillDatabase:
     _instance = None
 
     def __init__(self):
-        data_dir = Path(__file__).parent.parent / "data"
+        data_dir = app_paths.get_data_path()
 
         with open(data_dir / "skills.yaml", "r") as f:
             self._skills = yaml.safe_load(f)["skills"]

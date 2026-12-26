@@ -8,6 +8,7 @@ from session import Session
 from character import Character
 from agent import Agent
 from models.game_state import Campaign
+import app_paths
 
 LOGO = r"""
              +==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+==+
@@ -61,7 +62,7 @@ DEFAULT_SETTINGS = {
     "npc_dialogue_mode": "auto",  # "auto" = agents handle NPC dialogue, "manual" = GM writes dialogue
 }
 
-SETTINGS_FILE = Path(__file__).parent / "settings.yaml"
+SETTINGS_FILE = app_paths.get_settings_path()
 
 
 def load_settings():
@@ -146,8 +147,8 @@ def create_new_campaign(settings):
 
 def load_starter_characters(session, settings):
     """Load the default starter characters."""
-    agents_dir = Path(__file__).parent / "agents"
-    chars_dir = Path(__file__).parent / "characters"
+    agents_dir = app_paths.get_agents_path()
+    chars_dir = app_paths.get_characters_path()
 
     # Load agents
     player_agent_file = agents_dir / settings.get("default_player_agent", "default.yaml")
@@ -192,7 +193,7 @@ def load_starter_characters(session, settings):
 
 def load_campaign_menu(settings):
     """Show load campaign menu and return the session."""
-    campaigns_dir = Path(__file__).parent / "campaigns"
+    campaigns_dir = app_paths.get_campaigns_path()
 
     print("\n" + "=" * 60)
     print("                   LOAD CAMPAIGN")
@@ -262,7 +263,7 @@ def load_campaign_file(filepath, settings):
 
     # Reload active characters
     chars_loaded = 0
-    agents_dir = Path(__file__).parent / "agents"
+    agents_dir = app_paths.get_agents_path()
 
     current_session = session.campaign.current_session
     if current_session:
@@ -358,7 +359,7 @@ def settings_menu(settings):
                 print("  Invalid number.")
 
         elif choice == '3':
-            agents = list((Path(__file__).parent / "agents").glob("*.yaml"))
+            agents = list(app_paths.get_agents_path().glob("*.yaml"))
             print("\n  Available agents:")
             for i, a in enumerate(agents, 1):
                 print(f"    [{i}] {a.name}")
@@ -370,7 +371,7 @@ def settings_menu(settings):
                 print("  Invalid choice.")
 
         elif choice == '4':
-            agents = list((Path(__file__).parent / "agents").glob("*.yaml"))
+            agents = list(app_paths.get_agents_path().glob("*.yaml"))
             print("\n  Available agents:")
             for i, a in enumerate(agents, 1):
                 print(f"    [{i}] {a.name}")
@@ -472,6 +473,9 @@ def run_game_session(session):
 
 def main():
     """Main entry point."""
+    # Initialize user directories when running from bundle
+    app_paths.init_user_directories()
+
     clear_screen()
     print(LOGO)
 
