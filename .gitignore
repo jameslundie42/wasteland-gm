@@ -8,3 +8,7 @@ venv/
 .claude/
 
 .env.example
+
+# PyInstaller output: never commit (the build bundles .env)
+build/
+dist/

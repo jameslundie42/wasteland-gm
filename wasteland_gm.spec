@@ -30,10 +30,9 @@ for src_dir, dest_dir in data_dirs:
     if os.path.exists(src_path):
         datas.append((src_path, dest_dir))
 
-# Include .env file if it exists (for API key)
-env_file = os.path.join(project_root, '.env')
-if os.path.exists(env_file):
-    datas.append((env_file, '.'))
+# .env is deliberately NOT bundled: anything inside the executable can be
+# extracted by whoever has a copy, so an API key there is a leaked key.
+# Put .env next to the executable instead (build.py already says so).
 
 a = Analysis(
     ['main.py'],
